@@ -107,15 +107,12 @@
 
     <nav class="nav">
       <a class="active" href="front.html"><span>⌂</span> Home</a>
+      <a href="roadmap.html"><span>🗺️</span> Roadmap</a>
       <a href="doubt.html"><span>💬</span> Doubt Session</a>
       <a href="dashboard.html"><span>▦</span> Dashboard</a>
     </nav>
 
-    <div class="account" id="auth-zone">
-      <div class="avatar"><svg width="31" height="31" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c.7-4 3.3-6 8-6s7.3 2 8 6"/></svg></div>
-      <div class="account-text"><strong>Logged in as:</strong><span class="email" id="user-email">Student</span></div>
-      <button class="logout" onclick="logout()">⇥ &nbsp;Logout</button>
-    </div>
+    <div class="account" id="auth-zone"></div>
   </div>
 </header>
 
@@ -170,15 +167,6 @@
   </section>
 </main>
 
-<script>
-  const userEmail = localStorage.getItem('userEmail');
-  const token = localStorage.getItem('authToken');
-  if (userEmail) document.getElementById('user-email').textContent = userEmail;
-  function logout(){
-    localStorage.removeItem('authToken');
-    localStorage.removeItem('userEmail');
-    window.location.href='login.html';
-  }
-</script>
+<script src="auth.js"></script>
 </body>
 </html>

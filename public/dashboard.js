@@ -1,11 +1,24 @@
 (async function () {
   'use strict';
-  const email = (localStorage.getItem('userEmail') || '').trim();
-  const name = email ? email.split('@')[0] : 'Student';
-  const userKey = email ? encodeURIComponent(email.toLowerCase()) : 'guest';
+  const user = window.EduAuth ? await window.EduAuth.ready : null;
+  if (!user) return;
+
+  const email = (user.email || '').trim();
+  const name = (user.name || email.split('@')[0] || '').trim();
+  const userKey = encodeURIComponent(email.toLowerCase());
   const el = id => document.getElementById(id);
-  if (el('user-email')) el('user-email').textContent = email || 'Student';
-  if (el('student-name')) el('student-name').textContent = `Hi, ${name}! 👋`;
+  if (el('user-email')) el('user-email').textContent = email;
+  if (el('student-name')) el('student-name').textContent = name;
+  if (el('selected-courses-summary')) {
+    const after10th = user.selectedCourses && user.selectedCourses.after10th;
+    const higher = user.selectedCourses && user.selectedCourses.higherStudies;
+    const parts = [];
+    if (after10th) parts.push(`After 10th: ${after10th}`);
+    if (higher) parts.push(`Higher Studies: ${higher}`);
+    el('selected-courses-summary').textContent = parts.length
+      ? `Selected Pathway: ${parts.join(' | ')}`
+      : 'No course selected yet.';
+  }
   const key = n => `${n}_${userKey}`;
   function arr(k) { try { const v=JSON.parse(localStorage.getItem(k)||'[]'); return Array.isArray(v)?v:[]; } catch(e){ return []; } }
   const localResults = arr(key('quizResults'));

@@ -291,6 +291,10 @@
 
             min-height: 400px;
 
+            border: 2px solid transparent;
+
+            position: relative;
+
             box-shadow:
                 0 8px 25px rgba(24, 54, 95, 0.10);
 
@@ -299,6 +303,58 @@
             display: flex;
 
             flex-direction: column;
+        }
+
+        .course-card.selected-course {
+            border-color: #15803d;
+            box-shadow: 0 14px 35px rgba(21, 128, 61, 0.2);
+        }
+
+        .selected-badge {
+            display: none;
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #15803d;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+            padding: 5px 12px;
+            border-radius: 20px;
+        }
+
+        .course-card.selected-course .selected-badge {
+            display: inline-block;
+        }
+
+        .card-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 20px;
+            align-items: center;
+        }
+
+        .select-btn {
+            padding: 11px 22px;
+            border: 2px solid #082b68;
+            border-radius: 7px;
+            background: white;
+            color: #082b68;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .select-btn:hover {
+            background: #eef4ff;
+        }
+
+        .select-btn.active {
+            background: #15803d;
+            border-color: #15803d;
+            color: white;
         }
 
 
@@ -388,8 +444,6 @@
 
         .course-btn {
             width: fit-content;
-
-            margin-top: 20px;
 
             padding: 13px 30px;
 
@@ -579,6 +633,10 @@
                 🏠 Home
             </a>
 
+            <a href="roadmap.html">
+                🗺️ Roadmap
+            </a>
+
             <a href="doubt.html">
                 💬 Doubt Session
             </a>
@@ -592,24 +650,7 @@
 
         <!-- User -->
 
-        <div class="user-section">
-
-            <div class="user-icon">
-                👤
-            </div>
-
-            <span>
-                Logged in as:
-                <span class="email">
-                    bhumika876@gmail.com
-                </span>
-            </span>
-
-            <a href="login.html" class="logout">
-                ↪ Logout
-            </a>
-
-        </div>
+        <div class="user-section" id="auth-zone"></div>
 
     </nav>
 
@@ -636,6 +677,10 @@
 
             <div class="heading-line"></div>
 
+            <p id="course-status" style="margin-top: 14px; font-size: 16px; font-weight: bold; color: #174578;">
+                No course selected yet. Choose your preferred course below.
+            </p>
+
         </div>
 
 
@@ -657,7 +702,9 @@
                      B.TECH
                 ================================== -->
 
-                <div class="course-card">
+                <div class="course-card" data-course="B.Tech">
+
+                    <span class="selected-badge">✓ Selected</span>
 
                     <div class="course-icon">
                         💻
@@ -687,9 +734,14 @@
 
                     </ul>
 
-                    <a href="btech.html" class="course-btn">
-                        Course
-                    </a>
+                    <div class="card-actions">
+                        <button type="button" class="select-btn" onclick="chooseHigherCourse('B.Tech')">
+                            Select Course
+                        </button>
+                        <a href="btech.html" class="course-btn">
+                            Course
+                        </a>
+                    </div>
 
                 </div>
 
@@ -699,7 +751,9 @@
                      MBBS
                 ================================== -->
 
-                <div class="course-card">
+                <div class="course-card" data-course="MBBS">
+
+                    <span class="selected-badge">✓ Selected</span>
 
                     <div class="course-icon">
                         🩺
@@ -729,9 +783,14 @@
 
                     </ul>
 
-                    <a href="mbbs.html" class="course-btn">
-                        Course
-                    </a>
+                    <div class="card-actions">
+                        <button type="button" class="select-btn" onclick="chooseHigherCourse('MBBS')">
+                            Select Course
+                        </button>
+                        <a href="mbbs.html" class="course-btn">
+                            Course
+                        </a>
+                    </div>
 
                 </div>
 
@@ -741,7 +800,9 @@
                      B PHARMACY
                 ================================== -->
 
-                <div class="course-card">
+                <div class="course-card" data-course="B Pharmacy">
+
+                    <span class="selected-badge">✓ Selected</span>
 
                     <div class="course-icon">
                         💊
@@ -771,9 +832,14 @@
 
                     </ul>
 
-                    <a href="bpharm.html" class="course-btn">
-                        Course
-                    </a>
+                    <div class="card-actions">
+                        <button type="button" class="select-btn" onclick="chooseHigherCourse('B Pharmacy')">
+                            Select Course
+                        </button>
+                        <a href="bpharm.html" class="course-btn">
+                            Course
+                        </a>
+                    </div>
 
                 </div>
 
@@ -803,6 +869,44 @@
 
     </footer>
 
+<script src="auth.js"></script>
+<script>
+  function renderSelectedHigherCourse(selectedCourse) {
+    const statusEl = document.getElementById('course-status');
+    document.querySelectorAll('.course-card[data-course]').forEach(function (card) {
+      const course = card.getAttribute('data-course');
+      const isSelected = Boolean(selectedCourse && course === selectedCourse);
+      card.classList.toggle('selected-course', isSelected);
+      const btn = card.querySelector('.select-btn');
+      if (btn) {
+        btn.classList.toggle('active', isSelected);
+        btn.textContent = isSelected ? '✓ Selected' : 'Select Course';
+      }
+    });
+    if (statusEl) {
+      statusEl.textContent = selectedCourse
+        ? 'Your selected Higher Studies course: ' + selectedCourse
+        : 'No course selected yet. Choose your preferred course below.';
+    }
+  }
+
+  async function chooseHigherCourse(course) {
+    try {
+      const updatedUser = await EduAuth.selectCourse('higherStudies', course);
+      if (updatedUser) {
+        renderSelectedHigherCourse(updatedUser.selectedCourses && updatedUser.selectedCourses.higherStudies);
+      }
+    } catch (error) {
+      alert(error.message || 'Could not save your course selection.');
+    }
+  }
+
+  window.addEventListener('edubridge:auth-ready', function (event) {
+    const user = event.detail && event.detail.user;
+    const saved = user && user.selectedCourses ? user.selectedCourses.higherStudies : null;
+    renderSelectedHigherCourse(saved);
+  });
+</script>
 
 </body>
 

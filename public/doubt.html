@@ -14,8 +14,30 @@ margin:0;
 header{
 background:#001F5C;
 color:white;
-padding:15px;
-text-align:center;
+padding:15px 30px;
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:16px;
+flex-wrap:wrap;
+}
+
+.header-nav{
+display:flex;
+gap:16px;
+align-items:center;
+}
+
+.header-nav a{
+color:white;
+text-decoration:none;
+font-weight:bold;
+padding:8px 14px;
+border-radius:8px;
+}
+
+.header-nav a:hover{
+background:rgba(255,255,255,0.12);
 }
 
 #chatBox{
@@ -71,7 +93,13 @@ background:#003399;
 <body>
 
 <header>
-<h2>💬 EDUBRIDGE AI Doubt Session</h2>
+<h2 style="margin:0;">💬 EDUBRIDGE AI Doubt Session</h2>
+<div class="header-nav">
+  <a href="front.html">🏠 Home</a>
+  <a href="roadmap.html">🗺️ Roadmap</a>
+  <a href="dashboard.html">▣ Dashboard</a>
+</div>
+<div id="auth-zone"></div>
 </header>
 
 <div id="chatBox"></div>
@@ -227,5 +255,6 @@ chat.scrollTop=chat.scrollHeight;
 
 </script>
 
+<script src="auth.js"></script>
 </body>
 </html>

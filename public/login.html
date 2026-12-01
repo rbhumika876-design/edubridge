@@ -114,6 +114,18 @@
 
   <form id="auth-form">
 
+    <!-- NAME (SIGNUP ONLY) -->
+
+    <div id="name-group" style="display: none;">
+      <input
+        type="text"
+        id="name"
+        placeholder="Full Name"
+        autocomplete="name"
+      >
+      <div id="name-error" class="error"></div>
+    </div>
+
     <!-- EMAIL -->
 
     <input
@@ -191,12 +203,51 @@
 
   </p>
 
+  <p class="toggle-msg" style="margin-top: 10px;">
+    <a href="front.html" style="color: #001F5C; text-decoration: none; font-weight: bold;">← Back to Home</a>
+  </p>
+
 </div>
 
 
 <script>
 
 let isLoginMode = true;
+
+function getRedirectTarget() {
+  const params = new URLSearchParams(window.location.search);
+  const raw = params.get("redirect") || "";
+  if (/^[a-zA-Z0-9_-]+\.html(\?[a-zA-Z0-9_=&%.-]*)?$/.test(raw) && !raw.startsWith("login.html")) {
+    return raw;
+  }
+  return "front.html";
+}
+
+(async function checkExistingSession() {
+  const token = localStorage.getItem("authToken");
+  if (!token) return;
+  try {
+    const res = await fetch("/api/me", {
+      headers: { Authorization: "Bearer " + token }
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.user) {
+        localStorage.setItem("userEmail", data.user.email);
+        localStorage.setItem("userName", data.user.name);
+        localStorage.setItem("edubridgeUser", JSON.stringify(data.user));
+        window.location.replace(getRedirectTarget());
+        return;
+      }
+    }
+    localStorage.removeItem("authToken");
+    localStorage.removeItem("userEmail");
+    localStorage.removeItem("userName");
+    localStorage.removeItem("edubridgeUser");
+  } catch (e) {
+    // Allow login page to stay usable if network check fails
+  }
+})();
 
 
 /* ==========================================
@@ -225,13 +276,20 @@ function toggleMode() {
          <span onclick="toggleMode()">Login</span>`;
 
 
-  /* Show password rules only during signup */
+  /* Show name field & password rules only during signup */
+
+  document.getElementById("name-group").style.display =
+    isLoginMode ? "none" : "block";
+
+  document.getElementById("name").required = !isLoginMode;
 
   document.getElementById("password-rules").style.display =
     isLoginMode ? "none" : "block";
 
 
   /* Clear old messages */
+
+  document.getElementById("name-error").style.display = "none";
 
   document.getElementById("email-error").style.display = "none";
 
@@ -366,18 +424,26 @@ document
 
     e.preventDefault();
 
+    const name =
+      document
+        .getElementById("name")
+        .value
+        .trim();
 
     const email =
       document
         .getElementById("email")
         .value
-        .trim();
+        .trim()
+        .toLowerCase();
 
     const password =
       document
         .getElementById("password")
         .value;
 
+    const nameError =
+      document.getElementById("name-error");
 
     const emailError =
       document.getElementById("email-error");
@@ -388,9 +454,27 @@ document
 
     /* Clear errors */
 
+    nameError.style.display = "none";
+
     emailError.style.display = "none";
 
     passwordError.style.display = "none";
+
+
+    /* ======================================
+       CHECK NAME DURING SIGNUP
+    ====================================== */
+
+    if (!isLoginMode && name.length < 2) {
+
+      nameError.innerText =
+        "Please enter your full name (at least 2 characters).";
+
+      nameError.style.display =
+        "block";
+
+      return;
+    }
 
 
     /* ======================================
@@ -450,6 +534,10 @@ document
         ? "/api/login"
         : "/api/signup";
 
+    const payload = isLoginMode
+      ? { email: email, password: password }
+      : { name: name, email: email, password: password };
+
 
     try {
 
@@ -462,10 +550,7 @@ document
             "Content-Type": "application/json"
           },
 
-          body: JSON.stringify({
-            email: email,
-            password: password
-          })
+          body: JSON.stringify(payload)
 
         });
 
@@ -482,6 +567,12 @@ document
 
         if (isLoginMode) {
 
+          const profile = data.user || {
+            name: data.name || email.split("@")[0],
+            email: data.email || email,
+            selectedCourses: { after10th: null, higherStudies: null }
+          };
+
           localStorage.setItem(
             "authToken",
             data.token
@@ -489,17 +580,21 @@ document
 
           localStorage.setItem(
             "userEmail",
-            data.email
+            profile.email
           );
-
 
           localStorage.setItem(
             "userName",
-            data.name || email.split("@")[0]
+            profile.name
+          );
+
+          localStorage.setItem(
+            "edubridgeUser",
+            JSON.stringify(profile)
           );
 
           window.location.href =
-            "front.html";
+            getRedirectTarget();
 
         }
 
@@ -511,9 +606,10 @@ document
         else {
 
           alert(
-            "Registration successful! Proceeding to log in."
+            "Registration successful! Please log in with your credentials."
           );
 
+          document.getElementById("password").value = "";
           toggleMode();
 
         }

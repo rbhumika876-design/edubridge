@@ -479,23 +479,13 @@ footer p {
 
     <nav>
         <a href="front.html">⌂ Home</a>
-        <a href="#">💬 Doubt Session</a>
-        <a href="#">▦ Dashboard</a>
+        <a href="roadmap.html">🗺️ Roadmap</a>
+        <a href="doubt.html">💬 Doubt Session</a>
+        <a href="dashboard.html">▦ Dashboard</a>
     </nav>
 
 
-    <div class="user-area">
-
-        <div class="user-icon">👤</div>
-
-        <div class="user-text">
-            Logged in as:
-            <span id="user-email">Student</span>
-        </div>
-
-        <a href="login.html" class="logout">⇥ Logout</a>
-
-    </div>
+    <div class="user-area" id="auth-zone"></div>
 
 </header>
 
@@ -814,17 +804,9 @@ function showDetails(id) {
 
 }
 
-
-// Show logged-in email if available
-
-const email = localStorage.getItem("userEmail");
-
-if (email) {
-    document.getElementById("user-email").textContent = email;
-}
-
 </script>
 
+<script src="auth.js"></script>
 <script src="progress.js"></script>
 </body>
 </html>

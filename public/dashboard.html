@@ -580,7 +580,7 @@ main {
 </head>
 
 
-<body>
+<body data-auth-required="true">
 
 
 <!-- Background -->
@@ -625,7 +625,11 @@ main {
             🏠 Home
         </a>
 
-        <a href="#">
+        <a href="roadmap.html">
+            🗺️ Roadmap
+        </a>
+
+        <a href="doubt.html">
             💬 Doubt Session
         </a>
 
@@ -636,31 +640,7 @@ main {
     </nav>
 
 
-    <div class="user-area">
-
-        <div class="user-icon">
-            👤
-        </div>
-
-        <div class="user-info">
-
-            Logged in as:
-
-            <strong>
-                <span id="user-email">
-                    Student
-                </span>
-            </strong>
-
-        </div>
-
-        <a
-            href="login.html"
-            class="logout">
-            ⇥ Logout
-        </a>
-
-    </div>
+    <div class="user-area" id="auth-zone"></div>
 
 </header>
 
@@ -683,8 +663,10 @@ main {
         </h2>
 
         <p>
-            Welcome, <span id="student-name">Student</span>! 👋
+            Welcome, <span id="student-name"></span>! 👋
         </p>
+
+        <p id="selected-courses-summary" style="margin-top: 8px; font-size: 15px; color: #1769e0; font-weight: 600;"></p>
 
         <div class="heading-line"></div>
 
@@ -838,6 +820,7 @@ main {
 </main>
 
 
+<script src="auth.js"></script>
 <script src="dashboard.js"></script>
 
 </body>

@@ -15,7 +15,7 @@
     .nav-home { display: inline-block; margin-bottom: 20px; text-decoration: none; color: #0e7c94; font-weight: bold; }
   </style>
 </head>
-<body>
+<body data-auth-required="true">
 
 <div class="wrapper">
   <a href="front.html" class="nav-home">&larr; Return to Home Dashboard</a>
@@ -39,8 +39,9 @@
   </div>
 </div>
 
+<script src="auth.js"></script>
 <script>
-  const userEmail = localStorage.getItem('userEmail');
+  let userEmail = "";
   let currentSubject = "";
   let activeQuestionsArray = [];
 
@@ -60,13 +61,11 @@
     ]
   };
 
-  document.addEventListener("DOMContentLoaded", () => {
-    if (!userEmail) {
-      alert("Unauthorized entry pathway detected. Please log in first.");
-      window.location.href = 'login.html';
-      return;
-    }
-    document.getElementById('engine-title').innerText = `Welcome to Mock Testing, ${userEmail}`;
+  document.addEventListener("DOMContentLoaded", async () => {
+    const user = await EduAuth.ready;
+    if (!user) return;
+    userEmail = user.email;
+    document.getElementById('engine-title').innerText = `Welcome to Mock Testing, ${user.name} (${user.email})`;
     fetchMetricsLogs();
   });
 

@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-function email(){return (localStorage.getItem('userEmail')||'').trim().toLowerCase();}
+function email(){if(!localStorage.getItem('authToken'))return '';return (localStorage.getItem('userEmail')||'').trim().toLowerCase();}
 function uk(){const e=email();return e?encodeURIComponent(e):'guest';}
 function key(n){return `${n}_${uk()}`;}
 function read(k){try{const v=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}}
