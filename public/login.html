@@ -539,6 +539,10 @@ document
       : { name: name, email: email, password: password };
 
 
+    const submitBtn = document.getElementById("submit-btn");
+    submitBtn.disabled = true;
+    submitBtn.innerText = isLoginMode ? "Logging in..." : "Creating account...";
+
     try {
 
       const response =
@@ -554,9 +558,13 @@ document
 
         });
 
-
-      const data =
-        await response.json();
+      const rawText = await response.text();
+      let data = {};
+      try {
+        data = rawText ? JSON.parse(rawText) : {};
+      } catch (parseErr) {
+        data = {};
+      }
 
 
       /* ======================================
@@ -676,9 +684,18 @@ document
 
       console.error(error);
 
-      alert(
-        "Network transmission failed. Please try again."
-      );
+      passwordError.innerText =
+        "Network or server connection failed. Please try again.";
+
+      passwordError.style.display =
+        "block";
+
+    }
+
+    finally {
+
+      submitBtn.disabled = false;
+      submitBtn.innerText = isLoginMode ? "Login" : "Sign Up";
 
     }
 
