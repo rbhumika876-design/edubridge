@@ -118,7 +118,7 @@ app.post("/api/doubt", async (req, res) => {
     } catch (error) {
     console.error(error);
 
-    if (error.status === 503) {
+    if (error.status === 503 || error.status === 429) {
         return res.json({
             answer: "⚠️ The AI service is busy right now. Please try again in a few minutes."
         });
