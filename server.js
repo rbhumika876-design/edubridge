@@ -21,9 +21,28 @@ const MONGO_URI = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/edubridge'
 const JWT_SECRET = process.env.JWT_SECRET || 'EDUBRIDGE_SECURE_TOKEN_SYSTEM_2026';
 
 // Database Connectivity
-mongoose.connect(MONGO_URI)
+mongoose.connect(MONGO_URI, { serverSelectionTimeoutMS: 5000 })
   .then(() => console.log('Connected to Centralized MongoDB Instance'))
   .catch(err => console.error('MongoDB database connection error:', err));
+
+async function ensureDbReady(req, res, next) {
+  if (mongoose.connection.readyState === 1) {
+    return next();
+  }
+  if (mongoose.connection.readyState === 2) {
+    try {
+      await mongoose.connection.asPromise();
+      if (mongoose.connection.readyState === 1) {
+        return next();
+      }
+    } catch (e) {
+      // fall through to 503
+    }
+  }
+  return res.status(503).json({
+    message: 'Database is not connected on server. Please check MONGO_URI in server environment.'
+  });
+}
 
 // Database Schemas
 const UserSchema = new mongoose.Schema({
@@ -149,7 +168,7 @@ async function authenticateToken(req, res, next) {
 // --- AUTHENTICATION ENDPOINTS ---
 
 // Signup API
-app.post('/api/signup', async (req, res) => {
+app.post('/api/signup', ensureDbReady, async (req, res) => {
   try {
     const rawName = typeof req.body.name === 'string' ? req.body.name.trim() : '';
     const rawEmail = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
@@ -184,7 +203,7 @@ app.post('/api/signup', async (req, res) => {
 });
 
 // Login API
-app.post('/api/login', async (req, res) => {
+app.post('/api/login', ensureDbReady, async (req, res) => {
   try {
     const rawEmail = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
     const password = typeof req.body.password === 'string' ? req.body.password : '';
